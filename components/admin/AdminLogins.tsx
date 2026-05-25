@@ -1,0 +1,79 @@
+import React, { useEffect, useState } from "react";
+
+interface User {
+  _id: string;
+  name: string;
+  email: string;
+  lastLogin: string;
+}
+
+const AdminLogins: React.FC = () => {
+  const [users, setUsers] = useState<User[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    const fetchLogins = async () => {
+      try {
+        const res = await fetch(
+          "http://localhost:5000/api/admin/logins-today"
+        );
+
+        if (!res.ok) {
+          throw new Error("Failed to fetch logins");
+        }
+
+        const data = await res.json();
+        setUsers(data);
+      } catch (err) {
+        console.error(err);
+        setError("Failed to load today’s logins");
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchLogins();
+  }, []);
+
+  if (loading) return <p className="text-center">Loading logins...</p>;
+  if (error) return <p className="text-red-400 text-center">{error}</p>;
+
+  return (
+    <div>
+      <h3 className="text-2xl font-bold mb-6">Today's Logins</h3>
+
+      {users.length === 0 ? (
+        <p className="text-gray-400">No logins today.</p>
+      ) : (
+        <div className="overflow-x-auto">
+          <table className="w-full text-left border-collapse">
+            <thead>
+              <tr className="border-b border-gray-600">
+                <th className="py-2">Name</th>
+                <th>Email</th>
+                <th>Login Time</th>
+              </tr>
+            </thead>
+            <tbody>
+              {users.map((user) => (
+                <tr
+                  key={user._id}
+                  className="border-b border-gray-700 hover:bg-white/5"
+                >
+                  <td className="py-2">{user.name}</td>
+                  <td>{user.email}</td>
+                  <td>
+                    {new Date(user.lastLogin).toLocaleTimeString()}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </div>
+  );
+};
+
+export default AdminLogins;
